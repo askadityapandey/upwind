@@ -1,11 +1,11 @@
-name: Focused listener validation
+name: Focused workspace watch validation
 on:
   push:
     branches: [main]
 permissions:
   contents: read
 jobs:
-  listener:
+  workspace:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -20,6 +20,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - run: pnpm exec vitest run --project upwind packages/upwind/test/listen.test.ts
-      - run: pnpm exec eslint packages/upwind/src/dev/listen.ts packages/upwind/test/listen.test.ts --max-warnings 0
-      - run: pnpm exec oxfmt --check packages/upwind/src/dev/listen.ts packages/upwind/test/listen.test.ts
+      - run: pnpm exec vitest run --project upwind packages/upwind/test/watch-sources.test.ts
+      - run: pnpm exec eslint packages/upwind/src/resources/watch-sources.ts packages/upwind/test/watch-sources.test.ts --max-warnings 0
+      - run: pnpm exec oxfmt --check packages/upwind/src/resources/watch-sources.ts packages/upwind/test/watch-sources.test.ts
+
