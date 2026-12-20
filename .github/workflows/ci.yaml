@@ -1,26 +1,29 @@
-name: Focused workspace watch validation
+name: Compare Rust watcher regression
 on:
   push:
     branches: [main]
 permissions:
   contents: read
 jobs:
-  workspace:
+  rust-watch:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        revision: [4b64141b8d4197d442f47f9d6fe3ba00f0cd2bf4, d4b3e05d365957e3eb9ee6b57be201dfaf029f9e]
     env:
       UPWIND_TELEMETRY_DISABLED: '1'
       NODE_OPTIONS: --max-old-space-size=8192
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ matrix.revision }}
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version-file: package.json
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - run: pnpm exec vitest run --project upwind packages/upwind/test/watch-sources.test.ts
-      - run: pnpm exec eslint packages/upwind/src/resources/watch-sources.ts packages/upwind/test/watch-sources.test.ts --max-warnings 0
-      - run: pnpm exec oxfmt --check packages/upwind/src/resources/watch-sources.ts packages/upwind/test/watch-sources.test.ts
-
+      - run: pnpm test --shard=5/8
